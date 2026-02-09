@@ -31,6 +31,8 @@ env/
 # Jupyter Notebooks
 .ipynb_checkpoints/
 *.ipynb
+!notebooks/
+!notebooks/**/*.ipynb
 
 # OS
 .DS_Store

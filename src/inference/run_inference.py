@@ -7,7 +7,7 @@ import joblib
 import pandas as pd
 from sklearn.metrics import accuracy_score
 
-from ..data_loader import ensure_data
+from ..data_loader import ensure_data, BASE_DIR, RAW_DIR
 from ..text_preprocessing import preprocess_texts
 
 
@@ -16,6 +16,9 @@ def run_inference():
     # Load model
     model_path = os.getenv("MODEL_PATH", "outputs/models/model.joblib")
     model_path = Path(model_path)
+    # If relative path, resolve relative to repo root
+    if not model_path.is_absolute():
+        model_path = BASE_DIR / model_path
     
     if not model_path.exists():
         raise FileNotFoundError(f"Model not found at {model_path}")
@@ -25,7 +28,7 @@ def run_inference():
     
     # Load inference data
     ensure_data()
-    inference_path = Path("data/raw/inference.csv")
+    inference_path = RAW_DIR / "inference.csv"
     if not inference_path.exists():
         raise FileNotFoundError(f"Inference data not found at {inference_path}")
     
@@ -75,7 +78,7 @@ def run_inference():
         output_df["sentiment"] = df[sentiment_col]
     
     # Save predictions
-    predictions_dir = Path("outputs/predictions")
+    predictions_dir = BASE_DIR / "outputs" / "predictions"
     predictions_dir.mkdir(parents=True, exist_ok=True)
     predictions_path = predictions_dir / "predictions.csv"
     output_df.to_csv(predictions_path, index=False)
@@ -84,7 +87,7 @@ def run_inference():
     # Compute metrics if ground truth exists
     if sentiment_col:
         # Load label map from training metrics if available
-        metrics_dir = Path("outputs/metrics")
+        metrics_dir = BASE_DIR / "outputs" / "metrics"
         train_metrics_path = metrics_dir / "train_metrics.json"
         
         label_map = None

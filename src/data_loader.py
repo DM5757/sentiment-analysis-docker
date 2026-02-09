@@ -3,6 +3,15 @@ import os
 import shutil
 from pathlib import Path
 
+# Get repository root by walking up until we find a folder containing "src"
+_here = Path(__file__).resolve()
+_repo_root = _here
+while _repo_root != _repo_root.parent and not (_repo_root / "src").exists():
+    _repo_root = _repo_root.parent
+
+BASE_DIR = _repo_root
+RAW_DIR = BASE_DIR / "data" / "raw"
+
 
 def ensure_data():
     """
@@ -15,11 +24,11 @@ def ensure_data():
     Raises:
         FileNotFoundError: If neither condition holds, with clear error message.
     """
-    data_raw_dir = Path("data/raw")
-    data_raw_dir.mkdir(parents=True, exist_ok=True)
+    # Ensure data/raw directory exists
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
     
-    train_path = data_raw_dir / "train.csv"
-    inference_path = data_raw_dir / "inference.csv"
+    train_path = RAW_DIR / "train.csv"
+    inference_path = RAW_DIR / "inference.csv"
     
     # Check if files already exist locally
     if train_path.exists() and inference_path.exists():
@@ -34,11 +43,13 @@ def ensure_data():
         
         if not source_train.exists():
             raise FileNotFoundError(
-                f"train.csv not found in DATA_INPUT_DIR: {data_input_dir}"
+                f"train.csv not found in DATA_INPUT_DIR: {data_input_dir}\n"
+                f"Expected path: {source_train}"
             )
         if not source_inference.exists():
             raise FileNotFoundError(
-                f"inference.csv not found in DATA_INPUT_DIR: {data_input_dir}"
+                f"inference.csv not found in DATA_INPUT_DIR: {data_input_dir}\n"
+                f"Expected path: {source_inference}"
             )
         
         # Copy files
@@ -48,9 +59,12 @@ def ensure_data():
     
     # Neither condition holds
     raise FileNotFoundError(
-        "Data files not found. Please provide data in one of the following ways:\n"
-        "1. Place train.csv and inference.csv in data/raw/ directory, or\n"
-        "2. Set DATA_INPUT_DIR environment variable pointing to directory containing train.csv and inference.csv\n"
-        "   Example: export DATA_INPUT_DIR=/path/to/data"
+        f"Data files not found. Please provide data in one of the following ways:\n"
+        f"1. Place train.csv and inference.csv in: {train_path.parent}\n"
+        f"   Expected paths:\n"
+        f"     - {train_path}\n"
+        f"     - {inference_path}\n"
+        f"2. Set DATA_INPUT_DIR environment variable pointing to directory containing train.csv and inference.csv\n"
+        f"   Example: export DATA_INPUT_DIR=/path/to/data"
     )
 

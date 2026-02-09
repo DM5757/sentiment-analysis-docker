@@ -11,7 +11,7 @@ from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
-from ..data_loader import ensure_data
+from ..data_loader import ensure_data, BASE_DIR, RAW_DIR
 from ..text_preprocessing import preprocess_texts, get_vectorizer
 
 
@@ -19,7 +19,7 @@ def load_and_prepare_data():
     """Load and prepare training data."""
     ensure_data()
     
-    train_path = Path("data/raw/train.csv")
+    train_path = RAW_DIR / "train.csv"
     if not train_path.exists():
         raise FileNotFoundError(f"Training data not found at {train_path}")
     
@@ -112,14 +112,14 @@ def train_model():
     print(f"Validation Accuracy: {accuracy:.4f}")
     
     # Save model
-    output_dir = Path("outputs/models")
+    output_dir = BASE_DIR / "outputs" / "models"
     output_dir.mkdir(parents=True, exist_ok=True)
     model_path = output_dir / "model.joblib"
     joblib.dump(pipeline, model_path)
     print(f"Model saved to {model_path}")
     
     # Save metrics
-    metrics_dir = Path("outputs/metrics")
+    metrics_dir = BASE_DIR / "outputs" / "metrics"
     metrics_dir.mkdir(parents=True, exist_ok=True)
     metrics = {
         "accuracy": float(accuracy),
